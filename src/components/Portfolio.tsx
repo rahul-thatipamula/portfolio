@@ -745,15 +745,20 @@ const Portfolio = () => {
           title="One engineer. The whole stack."
           intro="Each area below points to the work that backs it up."
         />
-        <div className="grid md:grid-cols-2 gap-5">
+        <div className="space-y-4">
           {capabilities.map((c, i) => (
-            <div key={c.title} className={`fade-up fade-up-delay-${(i % 2) + 1} tile tile-hover p-8 md:p-10`}>
-              <c.icon className={`w-8 h-8 mb-6 ${toneText[c.tone]}`} />
-              <h3 className="font-display text-[24px] md:text-[28px] font-semibold text-ink mb-3">
-                {c.title}
-              </h3>
-              <p className="text-[17px] leading-[1.5] text-ink-soft mb-5">{c.body}</p>
-              <p className={`text-[14px] font-medium ${toneText[c.tone]}`}>Seen in {c.proof.replace(/ · /g, ", ")}</p>
+            <div
+              key={c.title}
+              className={`fade-up fade-up-delay-${(i % 3) + 1} tile-muted tile-hover cap-row p-6 md:p-8 grid md:grid-cols-[64px_240px_1fr_210px] items-center gap-4 md:gap-8`}
+            >
+              <span className="cap-icon">
+                <c.icon className={`w-7 h-7 ${toneText[c.tone]}`} />
+              </span>
+              <h3 className="font-display text-[24px] md:text-[26px] font-semibold text-ink leading-tight">{c.title}</h3>
+              <p className="text-[16px] md:text-[17px] leading-[1.5] text-ink-soft">{c.body}</p>
+              <p className={`text-[14px] font-medium md:text-right ${toneText[c.tone]}`}>
+                Seen in {c.proof.replace(/ · /g, ", ")}
+              </p>
             </div>
           ))}
         </div>
