@@ -4,8 +4,6 @@ Personal portfolio of **Rahul Thatipamula**, software engineer and founder of [A
 It tells the story of three products built end to end and live on Google Play:
 **CAX**, **Smart Expense** and **Business Game**.
 
-**Live:** https://rahul-thatipamula.axivion.in
-
 ## Highlights
 
 - Apple-inspired design with alternating dark and light product chapters
@@ -28,28 +26,12 @@ npm run dev        # http://localhost:8080
 npm run build      # production build in dist/
 ```
 
-## Deploy (Oracle Cloud VM + nginx)
-
-Hosted as a static site behind nginx on the `axivion-core` VM.
-
-```bash
-# one-time: enable the nginx virtual host
-infra/setup-server.sh
-
-# every release: build and publish
-infra/deploy.sh
-```
-
-DNS: an `A` record for `rahul-thatipamula` on `axivion.in` pointing at the VM's public IP.
-HTTPS: `sudo certbot --nginx -d rahul-thatipamula.axivion.in` on the VM.
-
 ## Structure
 
 ```
 src/components/Portfolio.tsx   page content and sections
 src/index.css                  design tokens, chapters, animations
 src/assets/                    profile photo and app icons
-infra/                         nginx config and deploy scripts
 public/resume.pdf              résumé
 ```
 
