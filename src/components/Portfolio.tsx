@@ -313,10 +313,10 @@ const certifications = [
 ];
 
 const navSections = [
-  { id: "work", label: "Work" },
   { id: "experience", label: "Experience" },
-  { id: "skills", label: "Skills" },
   { id: "about", label: "Education" },
+  { id: "work", label: "Work" },
+  { id: "skills", label: "Skills" },
 ];
 
 /* ────────────────────────────────────────────
@@ -336,7 +336,7 @@ const Section = ({
     id={id}
     className={`px-4 sm:px-6 py-20 md:py-28 ${muted ? "bg-surface-2" : "bg-canvas"}`}
   >
-    <div className="max-w-[1024px] mx-auto">{children}</div>
+    <div className="max-w-[1280px] mx-auto">{children}</div>
   </section>
 );
 
@@ -441,7 +441,7 @@ const ChapterSection = ({ c }: { c: Chapter }) => {
       className={`chapter ${c.dark ? "chapter-dark" : "chapter-light"} px-4 sm:px-6 py-24 md:py-36`}
     >
       <div className="chapter-glow" aria-hidden="true" />
-      <div className="relative max-w-[1024px] mx-auto">
+      <div className="relative max-w-[1280px] mx-auto">
         <div className="text-center max-w-[820px] mx-auto">
           <span className="fade-up chapter-accent block text-[13px] font-bold tracking-[0.3em] mb-6">{c.index}</span>
           <img
@@ -547,7 +547,7 @@ const Portfolio = () => {
 
       {/* ─── Nav ─── */}
       <nav className="fixed top-0 inset-x-0 z-50 bg-white/75 backdrop-blur-xl backdrop-saturate-150 border-b border-black/[0.08]">
-        <div className="max-w-[1024px] mx-auto px-4 sm:px-6 h-12 flex items-center justify-between gap-4">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 h-12 flex items-center justify-between gap-4">
           <a href="#" className="text-[15px] font-semibold text-ink tracking-tight shrink-0">
             Rahul Thatipamula
           </a>
@@ -581,7 +581,7 @@ const Portfolio = () => {
           <i />
           <i />
         </div>
-        <div className="max-w-[1024px] mx-auto">
+        <div className="max-w-[1280px] mx-auto">
           <div className="fade-up flex justify-center mb-7">
             <img
               src={profileImage}
@@ -648,8 +648,98 @@ const Portfolio = () => {
         </div>
       </header>
 
+      {/* ─── Experience ─── */}
+      <Section id="experience">
+        <SectionHeader
+          eyebrow="Experience"
+          title="Where I've worked."
+          intro="Enterprise data engineering at Infosys. Shipping mobile features at a startup while leading its intern team."
+        />
+        <div className="space-y-5">
+          {experiences.map((exp, i) => (
+            <article
+              key={exp.id}
+              className={`fade-up fade-up-delay-${i + 1} tile exp-card p-8 md:p-10 grid md:grid-cols-[280px_1fr] gap-6 md:gap-12`}
+            >
+              <div className="flex md:flex-col items-center md:items-start gap-4">
+                <span className="exp-badge" aria-hidden="true">
+                  {exp.company[0]}
+                </span>
+                <div>
+                  <h3 className="font-display text-[28px] font-semibold text-ink leading-tight">{exp.company}</h3>
+                  <p className="inline-block mt-2 rounded-full bg-surface-2 px-3 py-1 text-[13px] font-medium text-ink-soft">
+                    {exp.period}
+                  </p>
+                  <p className="flex items-center gap-1.5 text-[14px] text-ink-faint mt-2">
+                    <MapPin className="w-3.5 h-3.5" />
+                    {exp.location}
+                  </p>
+                </div>
+              </div>
+              <div>
+                <p className="text-[20px] font-semibold text-ink mb-1">{exp.position}</p>
+                <p className="text-[17px] text-ink-soft mb-5">{exp.summary}</p>
+                <div className="mb-6">
+                  <Bullets items={exp.details} />
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {exp.tech.map((t) => (
+                    <span key={t} className="rounded-full bg-surface-2 px-3 py-1 text-[13px] text-ink-soft">
+                      {t}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </Section>
+
+      {/* ─── Education & certifications ─── */}
+      <Section id="about" muted>
+        <SectionHeader eyebrow="Background" title="Education & certifications." />
+        <div className="grid lg:grid-cols-2 gap-5">
+          <div className="fade-up tile p-8 md:p-10">
+            <h3 className="flex items-center gap-2 text-[19px] font-semibold text-ink mb-7">
+              <GraduationCap className="w-5 h-5 text-brand" /> Education
+            </h3>
+            <div className="space-y-7">
+              {education.map((e) => (
+                <div key={e.school}>
+                  <div className="flex justify-between items-baseline gap-4">
+                    <p className="text-[17px] font-semibold text-ink leading-snug">{e.school}</p>
+                    <span className="shrink-0 text-[15px] font-semibold text-brand">{e.score}</span>
+                  </div>
+                  <p className="text-[15px] text-ink-soft mt-1">{e.degree}</p>
+                  <p className="text-[13px] text-ink-faint mt-1.5">
+                    {e.period} · {e.location}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="fade-up fade-up-delay-1 tile p-8 md:p-10">
+            <h3 className="flex items-center gap-2 text-[19px] font-semibold text-ink mb-7">
+              <Award className="w-5 h-5 text-warm" /> Certifications
+            </h3>
+            <ul className="divide-y divide-line">
+              {certifications.map((c) => (
+                <li key={c.title} className="py-3.5 first:pt-0">
+                  <p className="text-[15px] text-ink leading-snug">{c.title}</p>
+                  <p className="text-[13px] text-ink-faint mt-1">{c.issuer}</p>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2">
+              <MoreLink href={links.leetcode}>LeetCode</MoreLink>
+              <MoreLink href={links.hackerrank}>HackerRank</MoreLink>
+            </div>
+          </div>
+        </div>
+      </Section>
+
       {/* ─── What I do ─── */}
-      <Section muted>
+      <Section>
         <SectionHeader
           eyebrow="What I do"
           title="One engineer. The whole stack."
@@ -700,42 +790,6 @@ const Portfolio = () => {
         </div>
       </Section>
 
-      {/* ─── Experience ─── */}
-      <Section id="experience" muted>
-        <SectionHeader
-          eyebrow="Experience"
-          title="Where I've worked."
-          intro="Enterprise data engineering at Infosys. Shipping mobile features at a startup while leading its intern team."
-        />
-        <div className="space-y-5">
-          {experiences.map((exp, i) => (
-            <article
-              key={exp.id}
-              className={`fade-up fade-up-delay-${i + 1} tile p-8 md:p-10 grid md:grid-cols-[220px_1fr] gap-5 md:gap-10`}
-            >
-              <div>
-                <h3 className="font-display text-[28px] font-semibold text-ink leading-tight">
-                  {exp.company}
-                </h3>
-                <p className="text-[14px] text-ink-soft mt-2">{exp.period}</p>
-                <p className="flex items-center gap-1.5 text-[14px] text-ink-faint mt-1">
-                  <MapPin className="w-3.5 h-3.5" />
-                  {exp.location}
-                </p>
-              </div>
-              <div>
-                <p className="text-[19px] font-semibold text-ink mb-1">{exp.position}</p>
-                <p className="text-[17px] text-ink-soft mb-5">{exp.summary}</p>
-                <div className="mb-5">
-                  <Bullets items={exp.details} />
-                </div>
-                <TechLine items={exp.tech} />
-              </div>
-            </article>
-          ))}
-        </div>
-      </Section>
-
       {/* ─── Skills ─── */}
       <Section id="skills">
         <SectionHeader
@@ -763,49 +817,6 @@ const Portfolio = () => {
               </div>
             </div>
           ))}
-        </div>
-      </Section>
-
-      {/* ─── Education & certifications ─── */}
-      <Section id="about" muted>
-        <SectionHeader eyebrow="Background" title="Education & certifications." />
-        <div className="grid lg:grid-cols-2 gap-5">
-          <div className="fade-up tile p-8 md:p-10">
-            <h3 className="flex items-center gap-2 text-[19px] font-semibold text-ink mb-7">
-              <GraduationCap className="w-5 h-5 text-brand" /> Education
-            </h3>
-            <div className="space-y-7">
-              {education.map((e) => (
-                <div key={e.school}>
-                  <div className="flex justify-between items-baseline gap-4">
-                    <p className="text-[17px] font-semibold text-ink leading-snug">{e.school}</p>
-                    <span className="shrink-0 text-[15px] font-semibold text-brand">{e.score}</span>
-                  </div>
-                  <p className="text-[15px] text-ink-soft mt-1">{e.degree}</p>
-                  <p className="text-[13px] text-ink-faint mt-1.5">
-                    {e.period} · {e.location}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-          <div className="fade-up fade-up-delay-1 tile p-8 md:p-10">
-            <h3 className="flex items-center gap-2 text-[19px] font-semibold text-ink mb-7">
-              <Award className="w-5 h-5 text-warm" /> Certifications
-            </h3>
-            <ul className="divide-y divide-line">
-              {certifications.map((c) => (
-                <li key={c.title} className="py-3.5 first:pt-0">
-                  <p className="text-[15px] text-ink leading-snug">{c.title}</p>
-                  <p className="text-[13px] text-ink-faint mt-1">{c.issuer}</p>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2">
-              <MoreLink href={links.leetcode}>LeetCode</MoreLink>
-              <MoreLink href={links.hackerrank}>HackerRank</MoreLink>
-            </div>
-          </div>
         </div>
       </Section>
 
@@ -846,7 +857,7 @@ const Portfolio = () => {
 
       {/* ─── Footer ─── */}
       <footer className="bg-surface-2 px-4 sm:px-6">
-        <div className="max-w-[1024px] mx-auto py-5 border-t border-line flex flex-col sm:flex-row items-center justify-between gap-3 text-[12px] text-ink-soft">
+        <div className="max-w-[1280px] mx-auto py-5 border-t border-line flex flex-col sm:flex-row items-center justify-between gap-3 text-[12px] text-ink-soft">
           <span>Copyright © 2026 Rahul Thatipamula. All rights reserved.</span>
           <div className="flex items-center divide-x divide-line">
             {[
