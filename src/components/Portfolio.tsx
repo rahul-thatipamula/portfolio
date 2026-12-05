@@ -334,7 +334,7 @@ const Section = ({
 }) => (
   <section
     id={id}
-    className={`px-4 sm:px-6 py-20 md:py-28 ${muted ? "bg-surface-2" : "bg-canvas"}`}
+    className={`px-0 sm:px-6 py-20 md:py-28 ${muted ? "bg-surface-2" : "bg-canvas"}`}
   >
     <div className="max-w-[1280px] mx-auto">{children}</div>
   </section>
@@ -349,7 +349,7 @@ const SectionHeader = ({
   title: string;
   intro?: string;
 }) => (
-  <div className="fade-up text-center max-w-[720px] mx-auto mb-12 md:mb-16">
+  <div className="fade-up text-center max-w-[720px] mx-auto mb-12 md:mb-16 px-3 sm:px-0">
     {eyebrow && <p className="eyebrow text-ink-soft mb-3">{eyebrow}</p>}
     <h2 className="font-display text-[36px] md:text-[52px] leading-[1.08] font-semibold text-ink [text-wrap:balance]">
       {title}
@@ -438,11 +438,11 @@ const ChapterSection = ({ c }: { c: Chapter }) => {
     <article
       id={c.id}
       style={style}
-      className={`chapter ${c.dark ? "chapter-dark" : "chapter-light"} px-4 sm:px-6 py-24 md:py-36`}
+      className={`chapter ${c.dark ? "chapter-dark" : "chapter-light"} px-0 sm:px-6 py-24 md:py-36`}
     >
       <div className="chapter-glow" aria-hidden="true" />
       <div className="relative max-w-[1280px] mx-auto">
-        <div className="text-center max-w-[820px] mx-auto">
+        <div className="text-center max-w-[820px] mx-auto px-3 sm:px-0">
           <span className="fade-up chapter-accent block text-[13px] font-bold tracking-[0.3em] mb-6">{c.index}</span>
           <img
             src={c.icon}
@@ -483,7 +483,7 @@ const ChapterSection = ({ c }: { c: Chapter }) => {
         </div>
 
         {c.facts && (
-          <dl className="fade-up mt-14 flex flex-wrap justify-center gap-y-8 gap-x-12 md:gap-x-20 text-center">
+          <dl className="fade-up mt-14 px-3 sm:px-0 flex flex-wrap justify-center gap-y-8 gap-x-12 md:gap-x-20 text-center">
             {c.facts.map((f) => (
               <div key={f.label}>
                 <dd className="chapter-accent font-display text-[40px] md:text-[56px] font-bold leading-none">{f.value}</dd>
@@ -493,7 +493,7 @@ const ChapterSection = ({ c }: { c: Chapter }) => {
           </dl>
         )}
 
-        <div className="fade-up mt-12 flex flex-wrap justify-center gap-2.5">
+        <div className="fade-up mt-12 flex flex-wrap justify-center gap-2.5 px-3 sm:px-0">
           {c.tech.map((t) => (
             <span key={t} className="chapter-chip">
               {t}
@@ -575,7 +575,7 @@ const Portfolio = () => {
       </nav>
 
       {/* ─── Hero ─── */}
-      <header ref={heroRef} className="hero relative px-4 sm:px-6 pt-28 md:pt-36 pb-16 md:pb-20 text-center overflow-hidden">
+      <header ref={heroRef} className="hero relative px-3 sm:px-6 pt-28 md:pt-36 pb-16 md:pb-20 text-center overflow-hidden">
         <div className="aurora" aria-hidden="true">
           <i />
           <i />
@@ -678,7 +678,7 @@ const Portfolio = () => {
               </div>
               <div>
                 <p className="text-[20px] font-semibold text-ink mb-1">{exp.position}</p>
-                <p className="text-[17px] text-ink-soft mb-5">{exp.summary}</p>
+                <p className="m-hide text-[17px] text-ink-soft mb-5">{exp.summary}</p>
                 <div className="mb-6">
                   <Bullets items={exp.details} />
                 </div>
@@ -755,7 +755,7 @@ const Portfolio = () => {
                 <c.icon className={`w-7 h-7 ${toneText[c.tone]}`} />
               </span>
               <h3 className="font-display text-[24px] md:text-[26px] font-semibold text-ink leading-tight">{c.title}</h3>
-              <p className="text-[16px] md:text-[17px] leading-[1.5] text-ink-soft">{c.body}</p>
+              <p className="m-hide text-[16px] md:text-[17px] leading-[1.5] text-ink-soft">{c.body}</p>
               <p className={`text-[14px] font-medium md:text-right ${toneText[c.tone]}`}>
                 Seen in {c.proof.replace(/ · /g, ", ")}
               </p>
@@ -765,7 +765,7 @@ const Portfolio = () => {
       </Section>
 
       {/* ─── Work ─── */}
-      <section id="work" className="px-4 sm:px-6 pt-24 md:pt-32 pb-16 md:pb-20 bg-canvas">
+      <section id="work" className="px-0 sm:px-6 pt-24 md:pt-32 pb-16 md:pb-20 bg-canvas">
         <SectionHeader
           eyebrow="Selected work"
           title="Shipped, live and maintained."
@@ -786,7 +786,7 @@ const Portfolio = () => {
             {smallBuilds.map((b) => (
               <div key={b.title} className="tile-muted tile-hover p-7 md:p-8 flex flex-col">
                 <h4 className="text-[20px] font-semibold text-ink mb-2">{b.title}</h4>
-                <p className="text-[15px] leading-[1.55] text-ink-soft mb-4 flex-1">{b.body}</p>
+                <p className="m-hide text-[15px] leading-[1.55] text-ink-soft mb-4 flex-1">{b.body}</p>
                 <p className="text-[13px] text-ink-faint mb-4">{b.tech}</p>
                 {b.href && <MoreLink href={b.href}>View on GitHub</MoreLink>}
               </div>
@@ -802,7 +802,7 @@ const Portfolio = () => {
           title="What I work with."
           intro="Every tool here has been used in a project or role on this page."
         />
-        <div className="marquee fade-up mb-10" aria-hidden="true">
+        <div className="marquee m-hide fade-up mb-10" aria-hidden="true">
           <div className="marquee-track">
             {[...marquee, ...marquee].map((m, i) => (
               <span key={i}>{m}</span>
