@@ -1,4 +1,4 @@
-import { useEffect, type ComponentType, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from "react";
 import {
   Linkedin,
   Mail,
@@ -6,16 +6,17 @@ import {
   Phone,
   ChevronRight,
   Download,
-  Sparkles,
-  Server,
   Smartphone,
+  Server,
+  Sparkles,
   ShieldCheck,
   GraduationCap,
   Award,
-  Lock,
-  RotateCcw,
 } from "lucide-react";
 import profileImage from "@/assets/profile-image.png";
+import caxIcon from "@/assets/apps/cax.png";
+import expenseIcon from "@/assets/apps/expense.png";
+import gameIcon from "@/assets/apps/game.png";
 
 /* ────────────────────────────────────────────
    Data
@@ -29,14 +30,16 @@ const links = {
   linkedin: "https://linkedin.com/in/rahul-thatipamula",
   leetcode: "https://leetcode.com/rahul-thatipamula-19",
   hackerrank: "https://hackerrank.com/rahulthatipamula",
+  axivion: "https://axivion.in",
+  play: "https://play.google.com/store/apps/developer?id=Caxone",
   resume: "/resume.pdf",
 };
 
-const stats = [
-  { value: "100+", label: "users on CAX, live on Google Play" },
-  { value: "2", label: "internships, at Infosys and Rablo" },
-  { value: "8", label: "projects, from AI agents to payments" },
-  { value: "8.79", label: "CGPA in B.Tech CSE, Cybersecurity" },
+const stats: { to: number; decimals?: number; suffix?: string; label: string }[] = [
+  { to: 3, label: "apps live on Google Play" },
+  { to: 100, suffix: "+", label: "installs across CAX and Smart Expense" },
+  { to: 2, label: "internships, at Infosys and Rablo" },
+  { to: 8.79, decimals: 2, label: "CGPA in B.Tech CSE, Cybersecurity" },
 ];
 
 type Tone = "brand" | "ai" | "live" | "warm";
@@ -56,157 +59,188 @@ const capabilities: {
   proof: string;
 }[] = [
   {
-    icon: Sparkles,
-    tone: "ai",
-    title: "AI & LLM systems",
-    body: "RAG pipelines, tool-using agents and evaluation. I care about whether the model's answer is actually supported by the source, not just whether it sounds right.",
-    proof: "PharmaDocs · APK Malware Analyzer",
+    icon: Smartphone,
+    tone: "live",
+    title: "Mobile & product",
+    body: "Cross-platform apps in Flutter, from first sketch to Play Store release and regular updates. I've shipped three to real users and led a small team through delivery.",
+    proof: "CAX · Smart Expense · Business Game",
   },
   {
     icon: Server,
     tone: "brand",
-    title: "Backend & data",
-    body: "APIs, relational schemas and data pipelines in Java/Spring Boot and Python. Transactions, concurrency, idempotent ingestion and data-quality checks.",
-    proof: "Vortex Pay · Infosys Big Data",
+    title: "Backend & cloud",
+    body: "REST APIs in Spring Boot, serverless Cloud Functions on Firebase, and my own servers on AWS and Oracle Cloud. One person running the whole stack.",
+    proof: "CAX · Smart Expense · Axivion",
   },
   {
-    icon: Smartphone,
-    tone: "live",
-    title: "Mobile & product",
-    body: "Cross-platform apps in Flutter, from auth to Play Store release. I've shipped to real users and led a small team through delivery.",
-    proof: "CAX · Rablo",
+    icon: Sparkles,
+    tone: "ai",
+    title: "AI that earns its place",
+    body: "Voice-to-expense entry that turns a spoken sentence into clean records, and an AI finance coach backed by Gemini. Useful features, not demos.",
+    proof: "Smart Expense",
   },
   {
     icon: ShieldCheck,
     tone: "warm",
     title: "Security by default",
-    body: "My degree is in cybersecurity, so it shows up in the code: hashed credentials, JWT auth, parameterised queries, row locking and least-privilege database roles.",
-    proof: "Vortex Pay · Hami",
+    body: "My degree is in cybersecurity, so it shows up in the code: verified sign-ups, JWT auth, encrypted on-device storage and testing with OWASP ZAP and Burp Suite.",
+    proof: "CAX · Smart Expense",
   },
 ];
 
-type Project = {
+type Chapter = {
   id: string;
+  index: string;
   title: string;
-  kind: string;
-  tone: Tone;
-  status?: string;
-  period: string;
+  tagline: ReactNode;
   pitch: string;
-  bullets: string[];
+  icon: string;
+  accent: string;
+  dark: boolean;
+  href: string;
+  tiles: { title: string; body: string; wide?: boolean }[];
+  facts?: { value: string; label: string }[];
   tech: string[];
-  links?: { label: string; href: string }[];
-  note?: string;
 };
 
-const featured = {
-  title: "PharmaDocs",
-  kind: "AI · RAG agent",
-  period: "Sep 2026 · Latest",
-  pitch:
-    "Ask a question about a medicine and get an answer grounded in the official FDA drug label, with a citation on every claim. If the answer can't be backed by the source, the system says so instead of guessing.",
-  bullets: [
-    "ETL from the openFDA drug-label API into PostgreSQL: raw payloads kept untouched in staging tables, cleaned and chunked, then embedded into pgvector with an HNSW cosine index.",
-    "LangGraph agent that routes, retrieves, answers with SQL-backed tools, then runs a separate verifier model. Claims the source doesn't support trigger a query rewrite and a retry, up to two attempts.",
-    "Seven reconciliation checks per ingest run (row counts, duplicates, nulls, orphans, oversize chunks), stored as queryable rows tied to a run ID instead of scattered in logs.",
-    "Evaluation harness of 50 labelled questions measuring hit@5, MRR, latency and LLM-judged faithfulness, plus offline unit tests for chunking, parsing and graph routing.",
-  ],
-  tech: ["Python", "LangGraph", "OpenAI SDK", "PostgreSQL + pgvector", "FastAPI", "fastembed", "pytest"],
-};
-
-const pipeline = [
-  { step: "Extract", detail: "openFDA labels" },
-  { step: "Stage → Clean", detail: "chunk + dedupe" },
-  { step: "Embed", detail: "pgvector · HNSW" },
-  { step: "Agent", detail: "route → retrieve → answer" },
-  { step: "Verify", detail: "cited or retry", loop: true },
-];
-
-const projects: Project[] = [
+const chapters: Chapter[] = [
   {
     id: "cax",
+    index: "01",
     title: "CAX",
-    kind: "Mobile · Full-stack",
-    tone: "live",
-    status: "Live",
-    period: "Aug 2024 — Present",
+    tagline: "Your campus life, simplified.",
     pitch:
-      "A student engagement platform where clubs run their events and students discover them, replacing the college WhatsApp-group chaos.",
-    bullets: [
-      "Owned the product end to end: system design, Flutter app, Spring Boot API, MongoDB data model, AWS deployment and Play Store release.",
-      "Restricted sign-up to verified college email addresses, so every account belongs to a real student.",
-      "Released on Google Play and grew to 100+ users across student communities.",
+      "A verified campus companion that brings clubs, events, a student feed and live multiplayer games into one trusted app for university communities. I built the Flutter app, the Spring Boot backend and the AWS deployment, and published it to Google Play.",
+    icon: caxIcon,
+    accent: "#7c5cff",
+    dark: true,
+    href: "https://play.google.com/store/apps/details?id=com.axiviontech.cax",
+    tiles: [
+      {
+        title: "Verified by design",
+        body: "Dual-path student verification through college email or ID-card checks keeps every interaction campus-only. Access is secured with JWT, and the API was tested with OWASP ZAP and Burp Suite.",
+        wide: true,
+      },
+      {
+        title: "Campus feed",
+        body: "Rich posts with headings, images and links, plus likes, comments, bookmarks and subscriptions to students you follow.",
+      },
+      {
+        title: "Clubs, properly managed",
+        body: "Roles from President to Volunteer, granular access controls, join approvals and quick announcements to members.",
+      },
+      {
+        title: "Events & registrations",
+        body: "Individual or team sign-ups, free or paid entry, custom registration details and venue check-in for organisers.",
+      },
+      {
+        title: "One backend, many colleges",
+        body: "Spring Boot REST APIs on MongoDB, deployed on AWS, serve several college communities from a single system. A bulletin board for outside hackathons and live arcade games make it the place students open every day.",
+        wide: true,
+      },
     ],
-    tech: ["Flutter", "Spring Boot", "MongoDB", "AWS"],
-    links: [
-      { label: "Play Store", href: "https://play.google.com/store/apps/details?id=com.axiviontech.cax" },
-      { label: "caxone.in", href: "https://caxone.in" },
+    facts: [
+      { value: "100+", label: "installs on Google Play" },
+      { value: "50+", label: "active students" },
+      { value: "3", label: "layers built solo: app, API, cloud" },
     ],
+    tech: ["Flutter", "Spring Boot", "MongoDB", "AWS", "JWT", "OWASP ZAP", "Burp Suite"],
   },
   {
-    id: "vortex",
-    title: "Vortex Pay",
-    kind: "Backend · Payments",
-    tone: "brand",
-    period: "Apr 2025 — May 2025",
+    id: "expense",
+    index: "02",
+    title: "Smart Expense",
+    tagline: (
+      <>
+        Say <span className="chapter-accent">“petrol 500”.</span> It's added.
+      </>
+    ),
     pitch:
-      "A digital wallet with UPI-style IDs, QR payments and instant transfers. The hard part is keeping money correct when many transfers hit the same account at once.",
-    bullets: [
-      "Wrapped every transfer in an ACID transaction in PostgreSQL, with pessimistic row locks acquired in a fixed order to rule out deadlocks.",
-      "Added retries with exponential backoff, so a contended transfer either completes or fails cleanly without ever corrupting a balance.",
-      "Secured the API with Spring Security, BCrypt-hashed passwords and stateless JWT auth.",
+      "An AI expense tracker, budget planner and money manager made for India. Speak, shake your phone, or let payment notifications add entries for you, while your records stay encrypted on your device.",
+    icon: expenseIcon,
+    accent: "#0fae85",
+    dark: false,
+    href: "https://play.google.com/store/apps/details?id=com.axiviontech.finance_track",
+    tiles: [
+      {
+        title: "Speak, don't type",
+        body: "“chai 20, petrol 500, groceries 840” becomes three entries with the right amount, category and date, in English, Hinglish and Indian languages. Entries it is sure about go in automatically, with Undo.",
+        wide: true,
+      },
+      {
+        title: "Shake to add",
+        body: "Paid at the shop? Shake the phone from any app, speak, done. No need to open the app.",
+      },
+      {
+        title: "Private by default",
+        body: "Entries live only on the phone in encrypted SQLite. Everything except AI voice works offline with no sign-up, and the voice audio never leaves the device.",
+      },
+      {
+        title: "A budget that guides",
+        body: "See what's safe to spend today, get alerts at 80% and 100% of your budget, and split bills with friends and roommates.",
+      },
+      {
+        title: "A whole money toolkit",
+        body: "Bills and subscriptions posted on their due dates, savings goals, lending ledgers, Family & Friends groups, PDF and CSV reports, and 18 calculators from EMI and SIP to Indian income tax.",
+        wide: true,
+      },
     ],
-    tech: ["Java 21", "Spring Boot", "PostgreSQL", "Spring Security", "JWT", "React"],
+    facts: [
+      { value: "12", label: "Cloud Functions live" },
+      { value: "7", label: "store languages" },
+      { value: "18", label: "money tools" },
+      { value: "8.5", label: "current version" },
+    ],
+    tech: ["Flutter", "SQLite", "Firebase", "Cloud Functions", "FastAPI", "Gemini", "TensorFlow Lite", "Play Billing", "Shorebird"],
   },
   {
-    id: "apk",
-    title: "APK Malware Analyzer",
-    kind: "AI · Security",
-    tone: "ai",
-    period: "Mar 2026",
+    id: "game",
+    index: "03",
+    title: "Business Game",
+    tagline: "Trade cities. Build your empire.",
     pitch:
-      "Upload an Android app and find out whether it is likely malicious, and why. The verdict comes with the features that drove it.",
-    bullets: [
-      "Extracts static features from the APK and classifies it with a gradient-boosted (XGBoost) model trained on a labelled malware dataset.",
-      "Explains each prediction with SHAP feature attributions, so an analyst can see which signals pushed the verdict.",
-      "Served through a FastAPI backend with a React front end for uploads and reports.",
+      "A multiplayer property-trading board game for mobile. Roll the dice, buy cities, collect rent, take bank loans and outsmart rivals, online, offline against AI bots, or on one device with friends.",
+    icon: gameIcon,
+    accent: "#ff7a45",
+    dark: true,
+    href: "https://play.google.com/store/apps/details?id=com.bg.business_game",
+    tiles: [
+      {
+        title: "A real economy on 36 tiles",
+        body: "Cities in different tiers, railways and utilities for passive income, Chance and Treasure cards, taxes and jail. Complete a property set to unlock upgrades and bigger rent multipliers.",
+        wide: true,
+      },
+      {
+        title: "Play your way",
+        body: "Online quick match, private rooms, offline against AI bots, or pass-and-play on one device.",
+      },
+      {
+        title: "Bank loans",
+        body: "Borrow when cash is tight, manage the interest and survive aggressive buyouts.",
+      },
+      {
+        title: "Custom rooms",
+        body: "Set the rules for friends and family, including timed matches.",
+      },
+      {
+        title: "Plus Chroma Rush",
+        body: "A second game inside the app: race home and block rivals with walls. Quick, tactical and easy to pick up.",
+        wide: true,
+      },
     ],
-    tech: ["Python", "XGBoost", "SHAP", "FastAPI", "React"],
-  },
-  {
-    id: "hami",
-    title: "Hami",
-    kind: "AI · Civic tech",
-    tone: "warm",
-    status: "In progress",
-    period: "Sep 2026 — Present",
-    pitch:
-      "A civic accountability platform for Telangana that puts each manifesto promise next to what official government records say was delivered. Evidence, not verdicts.",
-    bullets: [
-      "Two-person team build: public site, reviewer app, Express API and an ingestion worker over managed Postgres (Neon).",
-      "A local LLM (Qwen3 via Ollama) extracts structured findings from official PDFs, and nothing goes public without sign-off from two human reviewers.",
-      "Least-privilege database roles for the public API, reviewers and worker, with a hash-chained audit trail.",
-    ],
-    tech: ["React", "Node.js", "Express", "PostgreSQL", "Ollama", "Neon"],
+    tech: ["Flutter", "Multiplayer", "Game logic", "AI bots", "Google Play"],
   },
 ];
 
 const smallBuilds = [
   {
-    title: "Rubric CLI",
-    body: "Terminal client that lets coding agents pull their task list, report results and ask questions. JSON output on every command, and scoped CI sessions.",
-    tech: "CLI · macOS & Linux",
-    href: "https://github.com/rahul-thatipamula/rubric-cli",
-  },
-  {
-    title: "QuotaBar",
-    body: "macOS menu-bar app that tracks AI API spend and token usage across OpenAI, Anthropic and Gemini, with alerts before you hit a limit.",
-    tech: "Python · macOS",
-    href: "https://github.com/rahul-thatipamula/quotabar",
+    title: "CraftMVP",
+    body: "A Next.js business site paired with a Flutter admin app on one Firebase backend. Contact-form submissions trigger Cloud Functions that send deep-linked push notifications within seconds, behind strict Firestore security rules.",
+    tech: "Flutter · Next.js · Firebase · TypeScript",
   },
   {
     title: "Student Bio Data System",
-    body: "Java CLI on JDBC and PostgreSQL with a layered Model–DAO–Service design and parameterised queries against SQL injection.",
+    body: "Java CLI on JDBC and PostgreSQL with a layered Model–DAO–Service design, parameterised queries against SQL injection and automatic schema setup.",
     tech: "Java · JDBC · PostgreSQL",
     href: "https://github.com/rahul-thatipamula/student-biodata-system",
   },
@@ -219,7 +253,6 @@ const experiences = [
     company: "Infosys",
     location: "Mysore, India",
     period: "Jan 2026 — May 2026",
-    companyUrl: "https://www.infosys.com",
     summary: "Enterprise big-data training at the Infosys Global Education Centre.",
     details: [
       "Processed large datasets in a distributed environment with Python and PySpark.",
@@ -234,7 +267,6 @@ const experiences = [
     company: "Rablo",
     location: "Lucknow, India · Remote",
     period: "Oct 2024 — Jan 2025",
-    companyUrl: "https://www.rablo.in",
     summary: "Built features for two Flutter apps while leading the intern team.",
     details: [
       "Developed features for two Flutter applications and integrated their REST APIs for reliable client–server communication.",
@@ -246,32 +278,15 @@ const experiences = [
 ];
 
 const skills: { group: string; tone: Tone; items: string[] }[] = [
-  {
-    group: "AI & ML",
-    tone: "ai",
-    items: ["RAG", "LangGraph agents", "LLM evaluation", "pgvector / embeddings", "OpenAI SDK", "Ollama (local LLMs)", "XGBoost", "SHAP"],
-  },
-  {
-    group: "Languages",
-    tone: "brand",
-    items: ["Java", "Python", "Dart", "JavaScript", "SQL"],
-  },
-  {
-    group: "Backend & data",
-    tone: "brand",
-    items: ["Spring Boot", "FastAPI", "Node.js / Express", "PostgreSQL", "MongoDB", "PySpark", "Power BI"],
-  },
-  {
-    group: "Mobile & web",
-    tone: "live",
-    items: ["Flutter", "React", "HTML / CSS"],
-  },
-  {
-    group: "Infra & tools",
-    tone: "warm",
-    items: ["AWS", "Git", "Linux / shell", "pytest", "JWT / Spring Security"],
-  },
+  { group: "Mobile & web", tone: "live", items: ["Flutter", "Dart", "Next.js", "React", "HTML / CSS"] },
+  { group: "Backend & cloud", tone: "brand", items: ["Spring Boot", "REST APIs", "FastAPI", "Firebase", "Cloud Functions", "AWS", "Oracle Cloud", "nginx"] },
+  { group: "Data", tone: "brand", items: ["PostgreSQL", "MongoDB", "Firestore", "SQLite", "PySpark", "Power BI"] },
+  { group: "Languages", tone: "warm", items: ["Java", "Dart", "Python", "TypeScript", "SQL"] },
+  { group: "AI features", tone: "ai", items: ["Gemini API", "Voice-to-entry", "TensorFlow Lite"] },
+  { group: "Security & tools", tone: "warm", items: ["JWT", "OWASP ZAP", "Burp Suite", "Git", "Linux / shell"] },
 ];
+
+const marquee = ["Flutter", "Dart", "Java", "Spring Boot", "Python", "FastAPI", "Firebase", "PostgreSQL", "MongoDB", "AWS", "Oracle Cloud", "Next.js", "PySpark", "Git"];
 
 const education = [
   {
@@ -302,25 +317,6 @@ const navSections = [
   { id: "experience", label: "Experience" },
   { id: "skills", label: "Skills" },
   { id: "about", label: "Education" },
-];
-
-const highlights = [
-  {
-    title: "Clean data in.",
-    body: "openFDA labels land untouched in staging tables, then get cleaned, chunked and embedded into pgvector with an HNSW index. Any transform bug can be replayed without re-fetching.",
-  },
-  {
-    title: "An agent that checks itself.",
-    body: "A LangGraph state machine routes, retrieves and answers with SQL-backed tools. A second model then verifies every cited claim, and anything unsupported triggers a rewrite and retry.",
-  },
-  {
-    title: "Data quality you can query.",
-    body: "Seven reconciliation checks per ingest run (counts, duplicates, nulls, orphans, oversize chunks) are stored as rows tied to a run ID, not buried in logs.",
-  },
-  {
-    title: "Measured, not guessed.",
-    body: "A 50-question evaluation set reports hit@5, MRR, latency and LLM-judged faithfulness. Unit tests cover chunking, parsing and routing with no network or database.",
-  },
 ];
 
 /* ────────────────────────────────────────────
@@ -400,11 +396,123 @@ const Bullets = ({ items }: { items: string[] }) => (
   </ul>
 );
 
+/** Counts up from 0 when scrolled into view. */
+const CountUp = ({ to, decimals = 0, suffix = "" }: { to: number; decimals?: number; suffix?: string }) => {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [val, setVal] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setVal(to);
+      return;
+    }
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        const t0 = performance.now();
+        const tick = (t: number) => {
+          const p = Math.min(1, (t - t0) / 1400);
+          setVal(to * (1 - Math.pow(1 - p, 3)));
+          if (p < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      },
+      { threshold: 0.6 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [to]);
+  return (
+    <span ref={ref}>
+      {val.toFixed(decimals)}
+      {suffix}
+    </span>
+  );
+};
+
+const ChapterSection = ({ c }: { c: Chapter }) => {
+  const style = { "--c": c.accent } as CSSProperties;
+  return (
+    <article
+      id={c.id}
+      style={style}
+      className={`chapter ${c.dark ? "chapter-dark" : "chapter-light"} px-4 sm:px-6 py-24 md:py-36`}
+    >
+      <div className="chapter-glow" aria-hidden="true" />
+      <div className="relative max-w-[1024px] mx-auto">
+        <div className="text-center max-w-[820px] mx-auto">
+          <span className="fade-up chapter-accent block text-[13px] font-bold tracking-[0.3em] mb-6">{c.index}</span>
+          <img
+            src={c.icon}
+            alt={`${c.title} app icon`}
+            width={112}
+            height={112}
+            className="fade-up fade-up-delay-1 app-icon mx-auto mb-6 w-24 h-24 md:w-28 md:h-28 rounded-[26px]"
+          />
+          <h3 className="fade-up fade-up-delay-1 chapter-title font-display text-[56px] sm:text-[84px] md:text-[120px] leading-[0.98] font-bold">
+            {c.title}
+          </h3>
+          <p className="fade-up fade-up-delay-2 font-display text-[22px] md:text-[34px] font-semibold mt-4 leading-tight">
+            {c.tagline}
+          </p>
+          <p className="fade-up fade-up-delay-2 chapter-soft mt-6 text-[17px] md:text-[20px] leading-[1.5]">{c.pitch}</p>
+          <div className="fade-up fade-up-delay-3 mt-9">
+            <ExternalA href={c.href} className="chapter-btn">
+              Get it on Google Play
+            </ExternalA>
+          </div>
+        </div>
+
+        <div className="mt-16 md:mt-24 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+          {c.tiles.map((t, i) => (
+            <div
+              key={t.title}
+              className={`fade-up fade-up-delay-${(i % 3) + 1} spot chapter-tile p-7 md:p-8 ${t.wide ? "sm:col-span-2" : ""}`}
+              onPointerMove={(e) => {
+                const r = e.currentTarget.getBoundingClientRect();
+                e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
+                e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+              }}
+            >
+              <h4 className="font-display text-[20px] md:text-[22px] font-semibold mb-2.5">{t.title}</h4>
+              <p className="chapter-soft text-[15px] md:text-[16px] leading-[1.55]">{t.body}</p>
+            </div>
+          ))}
+        </div>
+
+        {c.facts && (
+          <dl className="fade-up mt-14 flex flex-wrap justify-center gap-y-8 gap-x-12 md:gap-x-20 text-center">
+            {c.facts.map((f) => (
+              <div key={f.label}>
+                <dd className="chapter-accent font-display text-[40px] md:text-[56px] font-bold leading-none">{f.value}</dd>
+                <dt className="chapter-soft mt-2 text-[14px]">{f.label}</dt>
+              </div>
+            ))}
+          </dl>
+        )}
+
+        <div className="fade-up mt-12 flex flex-wrap justify-center gap-2.5">
+          {c.tech.map((t) => (
+            <span key={t} className="chapter-chip">
+              {t}
+            </span>
+          ))}
+        </div>
+      </div>
+    </article>
+  );
+};
+
 /* ────────────────────────────────────────────
    Portfolio
 ──────────────────────────────────────────── */
 
 const Portfolio = () => {
+  const progressRef = useRef<HTMLDivElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
+
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
@@ -415,11 +523,28 @@ const Portfolio = () => {
       { threshold: 0.08, rootMargin: "0px 0px -40px 0px" }
     );
     document.querySelectorAll(".fade-up").forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const onScroll = () => {
+      const y = window.scrollY;
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      if (progressRef.current) progressRef.current.style.width = `${(y / h) * 100}%`;
+      if (!reduce && heroRef.current && y < window.innerHeight * 1.2) {
+        heroRef.current.style.setProperty("--py", `${y}px`);
+      }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
   return (
     <div className="relative min-h-screen bg-canvas text-ink overflow-x-hidden">
+      <div ref={progressRef} className="scroll-progress" aria-hidden="true" />
+
       {/* ─── Nav ─── */}
       <nav className="fixed top-0 inset-x-0 z-50 bg-white/75 backdrop-blur-xl backdrop-saturate-150 border-b border-black/[0.08]">
         <div className="max-w-[1024px] mx-auto px-4 sm:px-6 h-12 flex items-center justify-between gap-4">
@@ -450,31 +575,39 @@ const Portfolio = () => {
       </nav>
 
       {/* ─── Hero ─── */}
-      <header className="relative px-4 sm:px-6 pt-28 md:pt-36 pb-16 md:pb-20 text-center">
+      <header ref={heroRef} className="hero relative px-4 sm:px-6 pt-28 md:pt-36 pb-16 md:pb-20 text-center overflow-hidden">
+        <div className="aurora" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </div>
         <div className="max-w-[1024px] mx-auto">
           <div className="fade-up flex justify-center mb-7">
             <img
               src={profileImage}
               alt="Portrait of Rahul Thatipamula"
-              className="w-28 h-28 md:w-32 md:h-32 rounded-full object-cover shadow-[0_12px_32px_-12px_rgb(0_0_0/0.35)] ring-4 ring-white"
+              className="float-slow w-28 h-28 md:w-32 md:h-32 rounded-full object-cover shadow-[0_12px_32px_-12px_rgb(0_0_0/0.35)] ring-4 ring-white"
             />
           </div>
 
           <div className="fade-up fade-up-delay-1 inline-flex items-center gap-2 text-[14px] text-ink-soft mb-5">
             <span className="pulse-dot w-2 h-2 rounded-full bg-live" />
-            Open to software engineering & AI engineering roles
+            Open to software engineering roles
           </div>
 
           <p className="fade-up fade-up-delay-1 font-display text-[21px] md:text-[28px] font-semibold text-ink mb-2">
             Rahul Thatipamula
           </p>
           <h1 className="fade-up fade-up-delay-2 font-display text-[44px] sm:text-[60px] md:text-[80px] leading-[1.04] font-semibold text-ink max-w-[900px] mx-auto [text-wrap:balance]">
-            AI systems. <span className="text-gradient">And the software around them.</span>
+            Three apps. One engineer. <span className="text-gradient">All live on Google Play.</span>
           </h1>
 
-          <p className="fade-up fade-up-delay-3 mt-7 text-[19px] md:text-[23px] leading-[1.4] text-ink-soft max-w-[700px] mx-auto">
-            Software engineer building LLM applications, reliable backends and mobile apps
-            people actually use. Cybersecurity graduate, based in Hyderabad.
+          <p className="fade-up fade-up-delay-3 mt-7 text-[19px] md:text-[23px] leading-[1.4] text-ink-soft max-w-[720px] mx-auto">
+            I'm the founder of{" "}
+            <ExternalA href={links.axivion} className="text-ink underline decoration-line underline-offset-4 hover:decoration-ink">
+              Axivion
+            </ExternalA>
+            . I design, build and run mobile apps, backends and AI features end to end. Cybersecurity graduate, based in Hyderabad.
           </p>
 
           <div className="fade-up fade-up-delay-4 mt-10 flex flex-wrap items-center justify-center gap-4">
@@ -489,6 +622,7 @@ const Portfolio = () => {
           <div className="fade-up fade-up-delay-4 mt-6 flex flex-wrap items-center justify-center gap-x-7 gap-y-2">
             <MoreLink href={links.github}>GitHub</MoreLink>
             <MoreLink href={links.linkedin}>LinkedIn</MoreLink>
+            <MoreLink href={links.play}>Google Play</MoreLink>
             <a href={`mailto:${EMAIL}`} className="link-more text-[17px]">
               Email
               <ChevronRight className="w-4 h-4" />
@@ -502,7 +636,7 @@ const Portfolio = () => {
                 <dt className="sr-only">{s.label}</dt>
                 <dd>
                   <span className="block font-display text-[40px] md:text-[48px] font-semibold text-ink leading-none mb-2">
-                    {s.value}
+                    <CountUp to={s.to} decimals={s.decimals} suffix={s.suffix} />
                   </span>
                   <span className="block text-[14px] text-ink-soft leading-snug max-w-[200px] mx-auto">
                     {s.label}
@@ -519,140 +653,47 @@ const Portfolio = () => {
         <SectionHeader
           eyebrow="What I do"
           title="One engineer. The whole stack."
-          intro="With AI where it earns its place. Each area below points to the work that backs it up."
+          intro="Each area below points to the work that backs it up."
         />
         <div className="grid md:grid-cols-2 gap-5">
           {capabilities.map((c, i) => (
-            <div key={c.title} className={`fade-up fade-up-delay-${(i % 2) + 1} tile p-8 md:p-10`}>
+            <div key={c.title} className={`fade-up fade-up-delay-${(i % 2) + 1} tile tile-hover p-8 md:p-10`}>
               <c.icon className={`w-8 h-8 mb-6 ${toneText[c.tone]}`} />
               <h3 className="font-display text-[24px] md:text-[28px] font-semibold text-ink mb-3">
                 {c.title}
               </h3>
               <p className="text-[17px] leading-[1.5] text-ink-soft mb-5">{c.body}</p>
-              <p className={`text-[14px] font-medium ${toneText[c.tone]}`}>Seen in {c.proof.replace(" · ", " and ")}</p>
+              <p className={`text-[14px] font-medium ${toneText[c.tone]}`}>Seen in {c.proof.replace(/ · /g, ", ")}</p>
             </div>
           ))}
         </div>
       </Section>
 
       {/* ─── Work ─── */}
-      <Section id="work">
+      <section id="work" className="px-4 sm:px-6 pt-24 md:pt-32 pb-16 md:pb-20 bg-canvas">
         <SectionHeader
           eyebrow="Selected work"
-          title="Built end to end."
-          intro="For each project: the problem, what I built, and the parts that were actually hard."
+          title="Shipped, live and maintained."
+          intro="Three products I built end to end. Each started as a real problem and each is on Google Play today."
         />
+      </section>
 
-        {/* Featured: PharmaDocs */}
-        <article className="fade-up tile-muted px-6 py-12 md:px-14 md:py-16 mb-5">
-          <div className="text-center max-w-[720px] mx-auto">
-            <p className="eyebrow text-warm mb-3">New · {featured.kind}</p>
-            <h3 className="font-display text-[44px] md:text-[64px] leading-none font-semibold text-ink mb-4">
-              {featured.title}
-            </h3>
-            <p className="font-display text-[24px] md:text-[32px] leading-tight font-semibold text-gradient mb-6">
-              Every answer, cited. Or no answer at all.
-            </p>
-            <p className="text-[17px] md:text-[19px] leading-[1.5] text-ink-soft">{featured.pitch}</p>
-          </div>
+      {chapters.map((c) => (
+        <ChapterSection key={c.id} c={c} />
+      ))}
 
-          {/* Pipeline */}
-          <div className="mt-12">
-            <p className="text-center eyebrow text-ink-soft mb-5">How a question flows</p>
-            <ol className="flex flex-col md:flex-row items-stretch md:items-center justify-center gap-2 md:gap-1.5">
-              {pipeline.map((p, i) => (
-                <li key={p.step} className="flex flex-col md:flex-row items-center gap-2 md:gap-1.5">
-                  <div
-                    className={`w-full md:w-[150px] md:h-[84px] flex flex-col justify-center bg-white rounded-2xl px-4 py-4 text-center shadow-[0_1px_2px_rgb(0_0_0/0.04)] ${
-                      i >= 3 ? "ring-1 ring-ai/30" : ""
-                    }`}
-                  >
-                    <span className="block text-[15px] font-semibold text-ink">{p.step}</span>
-                    <span className="block text-[12.5px] text-ink-soft mt-1">{p.detail}</span>
-                  </div>
-                  {i < pipeline.length - 1 && (
-                    <ChevronRight className="w-4 h-4 text-ink-faint rotate-90 md:rotate-0 shrink-0" />
-                  )}
-                </li>
-              ))}
-            </ol>
-            <p className="mt-5 flex items-center justify-center gap-2 text-[14px] text-ink-soft text-center">
-              <RotateCcw className="w-4 h-4 text-ai shrink-0" />
-              Unsupported claim? It rewrites the query and retrieves again, at most twice.
-            </p>
-          </div>
-
-          {/* Highlights */}
-          <div className="mt-12 grid md:grid-cols-2 gap-4">
-            {highlights.map((h) => (
-              <div key={h.title} className="bg-white rounded-[20px] p-6 md:p-7">
-                <h4 className="text-[19px] font-semibold text-ink mb-2">{h.title}</h4>
-                <p className="text-[15px] leading-[1.55] text-ink-soft">{h.body}</p>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-10 text-center space-y-3">
-            <TechLine items={featured.tech} />
-            <p className="inline-flex items-center gap-1.5 text-[14px] text-ink-soft">
-              <Lock className="w-3.5 h-3.5" />
-              Private repository. Happy to walk through the code in an interview.
-            </p>
-          </div>
-        </article>
-
-        {/* Project tiles */}
-        <div className="grid md:grid-cols-2 gap-5">
-          {projects.map((p, i) => (
-            <article
-              key={p.id}
-              className={`fade-up fade-up-delay-${(i % 2) + 1} tile-muted tile-hover p-8 md:p-10 flex flex-col`}
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <p className={`eyebrow ${toneText[p.tone]}`}>{p.kind}</p>
-                {p.status && (
-                  <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-ink-soft bg-white rounded-full px-2.5 py-1">
-                    <span
-                      className={`w-1.5 h-1.5 rounded-full ${p.status === "Live" ? "bg-live" : "bg-warm"}`}
-                    />
-                    {p.status}
-                  </span>
-                )}
-              </div>
-              <h3 className="font-display text-[30px] md:text-[34px] leading-tight font-semibold text-ink mb-1">
-                {p.title}
-              </h3>
-              <p className="text-[13px] text-ink-faint mb-5">{p.period}</p>
-              <p className="text-[17px] leading-[1.5] text-ink mb-6">{p.pitch}</p>
-              <div className="flex-1 mb-6">
-                <Bullets items={p.bullets} />
-              </div>
-              <TechLine items={p.tech} />
-              {p.links && (
-                <div className="flex flex-wrap gap-x-6 gap-y-2 mt-5">
-                  {p.links.map((l) => (
-                    <MoreLink key={l.label} href={l.href}>
-                      {l.label}
-                    </MoreLink>
-                  ))}
-                </div>
-              )}
-            </article>
-          ))}
-        </div>
-
-        {/* Smaller builds */}
-        <div className="fade-up mt-16">
+      <Section>
+        <div className="fade-up">
           <h3 className="font-display text-[24px] md:text-[28px] font-semibold text-ink text-center mb-8">
-            Smaller builds, open source.
+            Also built.
           </h3>
-          <div className="grid md:grid-cols-3 gap-5">
+          <div className="grid md:grid-cols-2 gap-5">
             {smallBuilds.map((b) => (
-              <div key={b.title} className="tile-muted p-7 flex flex-col">
-                <h4 className="text-[19px] font-semibold text-ink mb-2">{b.title}</h4>
+              <div key={b.title} className="tile-muted tile-hover p-7 md:p-8 flex flex-col">
+                <h4 className="text-[20px] font-semibold text-ink mb-2">{b.title}</h4>
                 <p className="text-[15px] leading-[1.55] text-ink-soft mb-4 flex-1">{b.body}</p>
                 <p className="text-[13px] text-ink-faint mb-4">{b.tech}</p>
-                <MoreLink href={b.href}>View on GitHub</MoreLink>
+                {b.href && <MoreLink href={b.href}>View on GitHub</MoreLink>}
               </div>
             ))}
           </div>
@@ -702,21 +743,20 @@ const Portfolio = () => {
           title="What I work with."
           intro="Every tool here has been used in a project or role on this page."
         />
+        <div className="marquee fade-up mb-10" aria-hidden="true">
+          <div className="marquee-track">
+            {[...marquee, ...marquee].map((m, i) => (
+              <span key={i}>{m}</span>
+            ))}
+          </div>
+        </div>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {skills.map((s, i) => (
-            <div
-              key={s.group}
-              className={`fade-up fade-up-delay-${(i % 3) + 1} tile-muted p-7 ${
-                i === 0 ? "lg:col-span-2 sm:col-span-2" : ""
-              }`}
-            >
+            <div key={s.group} className={`fade-up fade-up-delay-${(i % 3) + 1} tile-muted p-7`}>
               <h3 className={`eyebrow mb-4 ${toneText[s.tone]}`}>{s.group}</h3>
               <div className="flex flex-wrap gap-2">
                 {s.items.map((item) => (
-                  <span
-                    key={item}
-                    className="bg-white rounded-full px-3.5 py-1.5 text-[14px] text-ink"
-                  >
+                  <span key={item} className="bg-white rounded-full px-3.5 py-1.5 text-[14px] text-ink">
                     {item}
                   </span>
                 ))}
@@ -777,7 +817,7 @@ const Portfolio = () => {
             Let's build something <span className="text-gradient">worth shipping.</span>
           </h2>
           <p className="text-[19px] md:text-[21px] leading-[1.45] text-ink-soft mb-10">
-            Hiring for backend, full-stack or AI engineering? I'm looking for a team that ships
+            Hiring for backend, full-stack or mobile engineering? I'm looking for a team that ships
             real products and cares how they're built. Email is the fastest way to reach me.
           </p>
           <div className="flex flex-wrap justify-center gap-4 mb-8">
@@ -810,6 +850,7 @@ const Portfolio = () => {
           <span>Copyright © 2026 Rahul Thatipamula. All rights reserved.</span>
           <div className="flex items-center divide-x divide-line">
             {[
+              { label: "Axivion", href: links.axivion },
               { label: "GitHub", href: links.github },
               { label: "LinkedIn", href: links.linkedin },
               { label: "LeetCode", href: links.leetcode },

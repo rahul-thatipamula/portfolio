@@ -1,103 +1,58 @@
-<h1 align="center">Hey there 👋</h1>
+# Portfolio — Rahul Thatipamula
 
-<div align="center">
-  <a href="https://www.linkedin.com/in/rahul-thatipamula" target="_blank">
-    <img src="https://raw.githubusercontent.com/maurodesouza/profile-readme-generator/master/src/assets/icons/social/linkedin/default.svg" width="52" height="40" alt="linkedin logo" />
-  </a>
-  <a href="https://www.hackerrank.com/profile/rahulthatipamula" target="_blank">
-    <img src="https://raw.githubusercontent.com/maurodesouza/profile-readme-generator/master/src/assets/icons/social/hackerrank/default.svg" width="52" height="40" alt="hackerrank logo" />
-  </a>
-  <a href="https://rahul-thatipamula.axiviontech.com" target="_blank">
-    <img src="https://raw.githubusercontent.com/maurodesouza/profile-readme-generator/master/src/assets/icons/social/microsoft-outlook/default.svg" width="52" height="40" alt="portfolio logo" />
-  </a>
-</div>
+Personal portfolio of **Rahul Thatipamula**, software engineer and founder of [Axivion](https://axivion.in).
+It tells the story of three products built end to end and live on Google Play:
+**CAX**, **Smart Expense** and **Business Game**.
 
-###
+**Live:** https://rahul-thatipamula.axivion.in
 
-<h3 align="left">👩‍💻  About Me</h3>
+## Highlights
 
-###
+- Apple-inspired design with alternating dark and light product chapters
+- Scroll-driven motion: reveal-on-scroll, count-up stats, parallax aurora, cursor spotlight tiles, skills marquee
+- Honours `prefers-reduced-motion`
+- Responsive from phone to desktop, with no horizontal scroll
 
-<p align="left">
-    My name is Rahul Thatipamula.<br><br>
-    - 🎓 B.Tech CSE student at SNIST, specializing in Cybersecurity (CGPA: 8.79/10).<br>
-    - 💼 Currently a Systems Engineer Intern (Big Data) at Infosys, working with Python, PySpark, and Power BI.<br>
-    - 📱 Former Mobile Application Developer Intern & Team Lead at Rablo — led a team, shipped two production Flutter apps.<br>
-    - 🚀 Built Vortex Pay, a full-stack digital wallet with UPI-style transfers, QR payments, and ACID-compliant concurrency using Spring Boot & React.<br>
-    - 🌐 Published CAX on Google Play Store — a cross-platform student engagement platform with 100+ active users.<br>
-    - 🔐 Passionate about Cybersecurity, full-stack development, and building scalable backend systems.<br>
-    - ⚡ In my free time, I enjoy coding, exploring new technologies, and staying fit at the gym.<br>
-</p>
+## Tech stack
 
-###
+React 18 · TypeScript · Vite · Tailwind CSS · lucide-react
 
-<h3 align="left">🛠 Languages and Tools</h3>
+All content lives in one file: [`src/components/Portfolio.tsx`](src/components/Portfolio.tsx).
+Design tokens and animations are in [`src/index.css`](src/index.css).
 
-###
+## Develop
 
-<div align="left">
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/java/java-original.svg" height="40" alt="java logo" />
-  <img width="12" />
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/dart/dart-original.svg" height="40" alt="dart logo" />
-  <img width="12" />
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg" height="40" alt="javascript logo" />
-  <img width="12" />
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" height="40" alt="python logo" />
-  <img width="12" />
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/c/c-original.svg" height="40" alt="c logo" />
-  <img width="12" />
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg" height="40" alt="html5 logo" />
-  <img width="12" />
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/css3/css3-original.svg" height="40" alt="css3 logo" />
-  <img width="12" />
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/cplusplus/cplusplus-original.svg" height="40" alt="cplusplus logo" />
-</div>
+```bash
+npm install
+npm run dev        # http://localhost:8080
+npm run build      # production build in dist/
+```
 
-###
+## Deploy (Oracle Cloud VM + nginx)
 
-<div align="left">
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/spring/spring-original.svg" height="40" alt="spring logo" />
-  <img width="12" />
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg" height="40" alt="react logo" />
-  <img width="12" />
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/flutter/flutter-original.svg" height="40" alt="flutter logo" />
-  <img width="12" />
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg" height="40" alt="nodejs logo" />
-  <img width="12" />
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postgresql/postgresql-original.svg" height="40" alt="postgresql logo" />
-  <img width="12" />
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mongodb/mongodb-original.svg" height="40" alt="mongodb logo" />
-  <img width="12" />
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/oracle/oracle-original.svg" height="40" alt="oracle logo" />
-  <img width="12" />
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/git/git-original.svg" height="40" alt="git logo" />
-  <img width="12" />
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/linux/linux-original.svg" height="40" alt="linux logo" />
-  <img width="12" />
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vscode/vscode-original.svg" height="40" alt="vscode logo" />
-</div>
+Hosted as a static site behind nginx on the `axivion-core` VM.
 
-###
+```bash
+# one-time: enable the nginx virtual host
+infra/setup-server.sh
 
-<h3 align="left">🔥   My Stats :</h3>
+# every release: build and publish
+infra/deploy.sh
+```
 
-###
+DNS: an `A` record for `rahul-thatipamula` on `axivion.in` pointing at the VM's public IP.
+HTTPS: `sudo certbot --nginx -d rahul-thatipamula.axivion.in` on the VM.
 
-<div align="center">
-  <img src="https://streak-stats.demolab.com?user=rahul-thatipamula&locale=en&mode=daily&theme=dark&hide_border=false&border_radius=5&order=3" height="220" alt="streak graph" />
-</div>
+## Structure
 
-###
+```
+src/components/Portfolio.tsx   page content and sections
+src/index.css                  design tokens, chapters, animations
+src/assets/                    profile photo and app icons
+infra/                         nginx config and deploy scripts
+public/resume.pdf              résumé
+```
 
-<div align="center">
-  <img src="https://github-readme-stats.vercel.app/api/top-langs?username=rahul-thatipamula&locale=en&hide_title=false&layout=compact&card_width=320&langs_count=5&theme=dracula&hide_border=false&order=2" height="150" alt="languages graph" />
-  <img src="https://github-readme-stats.vercel.app/api?username=rahul-thatipamula&hide_title=false&hide_rank=false&show_icons=true&include_all_commits=true&count_private=true&disable_animations=false&theme=dracula&locale=en&hide_border=false&order=1" height="150" alt="stats graph" />
-</div>
+## License
 
-###
-
-<div align="center">
-  <img src="https://profile-counter.glitch.me/rahul-thatipamula/count.svg?" />
-</div>
-
-###
+© Rahul Thatipamula. All rights reserved.
